@@ -1,0 +1,40 @@
+services:
+  tic-tac-toe:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    hostname: ${TTE_HOSTNAME:-tte}
+    ports:
+      - "${TTE_EXTERNAL_PORT:-8080}:${TTE_INTERNAL_PORT:-8000}"
+    logging:
+        driver: "json-file"
+        options:
+          max-size: "10m"
+          max-file: "3"
+    depends_on:
+      - postgres
+    environment:
+      - TTE_ENV=${TTE_ENV:-dev}
+      - TTE_INTERNAL_PORT=${TTE_INTERNAL_PORT:-8000}
+      - TTE_WORKERS=${TTE_WORKERS:-4}
+
+  postgres:
+    image: postgres:${POSTGRES_VERSION}
+    hostname: ${POSTGRES_HOSTNAME:-postgres}
+    ports:
+      - "${POSTGRES_EXTERNAL_PORT:-5432}:${POSTGRES_INTERNAL_PORT:-5432}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: ${POSTGRES_DB:-tte}
+
+volumes:
+  postgres_data:
+    driver: local
