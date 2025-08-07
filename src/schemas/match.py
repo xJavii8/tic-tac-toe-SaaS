@@ -1,10 +1,10 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 class SquarePosition(BaseModel):
     x: int
     y: int
 
 class MoveRequest(BaseModel):
-    matchId: str
-    playerId: str
+    match_id: str = Field(alias="matchId")
+    player_id: str = Field(alias="playerId")
     square: SquarePosition

@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Integer, String, DateTime, JSON
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import declarative_base
 from sqlalchemy.orm.attributes import flag_modified
 from datetime import datetime, UTC
 import logging
@@ -11,24 +11,24 @@ class Match(Base):
     __tablename__ = 'matches'
     id = Column(Integer, primary_key=True)
     board = Column(JSON, nullable=False)
-    nextPlayer = Column(String, nullable=True)
+    next_player = Column(String, nullable=True)
     status = Column(String, nullable=False, default="active")
     winner = Column(String, nullable=True)
-    createdAt = Column(DateTime, nullable=False)
-    updatedAt = Column(DateTime, nullable=False)
+    created_at = Column(DateTime, nullable=False)
+    updated_at = Column(DateTime, nullable=False)
     
-    def toDict(self):
+    def to_dict(self):
         return {
             "id": self.id,
             "board": self.board,
-            "nextPlayer": self.nextPlayer,
+            "nextPlayer": self.next_player,
             "status": self.status,
             "winner": self.winner,
-            "createdAt": self.createdAt.isoformat(),
-            "updatedAt": self.updatedAt.isoformat()
+            "createdAt": self.created_at.isoformat(),
+            "updatedAt": self.updated_at.isoformat()
         }
     
-    def isValidMove(self, row: int, col: int) -> bool:
+    def is_valid_move(self, row: int, col: int) -> bool:
         if row < 0 or row > 2 or col < 0 or col > 2:
             return False
         
@@ -37,36 +37,36 @@ class Match(Base):
         
         return True
     
-    def makeMove(self, playerId, square):
+    def make_move(self, player_id, square):
         if self.status != "active":
             logger.warning(f"Match {self.id} isn't active")
             raise ValueError("Match isn't active")
 
-        if self.nextPlayer != playerId:
-            logger.warning(f"Player {playerId} tried to make a move in match {self.id} when it's not their turn")
+        if self.next_player != player_id:
+            logger.warning(f"Player {player_id} tried to make a move in match {self.id} when it's not their turn")
             raise ValueError("It's not your turn")
 
         col = square.x - 1
         row = square.y - 1
 
-        if not self.isValidMove(row, col):
-            logger.warning(f"Invalid move in match {self.id} by player {playerId} at square {square}")
+        if not self.is_valid_move(row, col):
+            logger.warning(f"Invalid move in match {self.id} by player {player_id} at square {square}")
             raise ValueError("Invalid move, try another position")
 
-        self.board[row][col] = playerId
+        self.board[row][col] = player_id
         flag_modified(self, "board")
-        self.updatedAt = datetime.now(UTC)
+        self.updated_at = datetime.now(UTC)
 
-        self._checkGameStatus()
+        self._check_game_status()
 
         if self.status == "active":
-            self.nextPlayer = "O" if playerId == "X" else "X"
-            logger.debug(f"Match {self.id} still active, next player is now {self.nextPlayer}")
+            self.next_player = "O" if player_id == "X" else "X"
+            logger.debug(f"Match {self.id} still active, next player is now {self.next_player}")
         else:
-            self.nextPlayer = None
+            self.next_player = None
             logger.debug(f"Match {self.id} finished with status: {self.status}, winner: {self.winner}")
 
-    def _isBoardFull(self) -> bool:
+    def _is_board_full(self) -> bool:
         for row in self.board:
             for cell in row:
                 if cell == "":
@@ -74,7 +74,7 @@ class Match(Base):
 
         return True
 
-    def _checkGameStatus(self):
+    def _check_game_status(self):
         for i in range(3):
             if self.board[i][0] == self.board[i][1] == self.board[i][2] != "":
                 self.status = "finished"
@@ -95,6 +95,6 @@ class Match(Base):
             self.winner = self.board[0][2]
             return
         
-        if self._isBoardFull():
+        if self._is_board_full():
             self.status = "draw"
             return

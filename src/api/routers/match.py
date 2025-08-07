@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Depends, status, HTTPException
+from fastapi import APIRouter, Depends, status, HTTPException, Query
 from sqlalchemy.orm import Session
-from ...core.db import getDB, createMatchDB, getMatchById
-from ...services.matchService import handleMatchMove
+from ...core.db import get_db, create_match_db, get_match_by_id
+from ...services.match_service import handle_match_move
 import logging
 from ...schemas.match import MoveRequest
 from ...core import config
@@ -15,19 +15,19 @@ router = APIRouter()
             description="Creates a new Tic-Tac-Toe match and returns the match ID.",
             response_model=dict,
             status_code=status.HTTP_200_OK)
-async def createMatch(db: Session = Depends(getDB)):
+async def create_match(db: Session = Depends(get_db)):
     try:
-        matchCreated = createMatchDB(db)
-        if isinstance(matchCreated, dict) and "error" in matchCreated:
-            logger.error(f"Error creating match: {matchCreated['error']}")
+        match = create_match_db(db)
+        if isinstance(match, dict) and "error" in match:
+            logger.error(f"Error creating match: {match['error']}")
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail={"error": matchCreated['error']}
+                detail={"error": match['error']}
             )
         
-        logger.debug(f"Match created with ID: {matchCreated['matchId']}")
+        logger.debug(f"Match created with ID: {match['matchId']}")
         
-        return {"matchId": matchCreated["matchId"]}
+        return {"matchId": match["matchId"]}
     
     except Exception as e:
         logger.error(f"Error creating match: {e}")
@@ -41,24 +41,24 @@ async def createMatch(db: Session = Depends(getDB)):
             description="Retrieves the current status of a Tic-Tac-Toe match by its ID.",
             response_model=dict,
             status_code=status.HTTP_200_OK)
-async def getMatchStatus(matchId: str, db: Session = Depends(getDB)):
-    if matchId is None or matchId == "":
+async def get_match_status(match_id: str = Query(..., alias="matchId"), db: Session = Depends(get_db)):
+    if match_id is None or match_id == "":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"error": "matchId is required"}
         )
 
     try:
-        match = getMatchById(db, matchId)
+        match = get_match_by_id(db, match_id)
         if not match:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail={"error": "Match not found"}
             )
         
-        logger.debug(f"Match with ID {matchId} details: {match.toDict()}")
+        logger.debug(f"Match with ID {match_id} details: {match.to_dict()}")
 
-        return match.toDict()
+        return match.to_dict()
     except Exception as e:
         logger.error(f"Error retrieving match status: {e}")
         raise HTTPException(
@@ -71,21 +71,21 @@ async def getMatchStatus(matchId: str, db: Session = Depends(getDB)):
             description="Allows a player to make a move in an active Tic-Tac-Toe match.",
             response_model=dict,
             status_code=status.HTTP_200_OK)
-async def makeMatchMove(request: MoveRequest, db: Session = Depends(getDB)):
-    if request.matchId is None or request.matchId == "":
+async def make_match_move(request: MoveRequest, db: Session = Depends(get_db)):
+    if request.match_id is None or request.match_id == "":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"error": "matchId is required"}
         )
     
-    if request.playerId not in ["X", "O"]:
+    if request.player_id not in ["X", "O"]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"error": "playerId must be 'X' or 'O'"}
         )
     
     try:
-        match = handleMatchMove(request.matchId, request.playerId, request.square, db)
+        match = handle_match_move(request.match_id, request.player_id, request.square, db)
         return match
     except ValueError as ve:
         logger.warning(f"Invalid move attempt: {ve}")
