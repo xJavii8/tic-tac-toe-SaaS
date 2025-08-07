@@ -13,7 +13,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n    \"matchId\": {{matchId}},\r\n    \"playerId\": {{playerId}},\r\n    \"square\": {\r\n        \"x\": {{x}},\r\n        \"y\": {{y}}\r\n    }\r\n}",
+					"raw": "{\r\n    \"matchId\": \"{{matchId}}\",\r\n    \"playerId\": \"{{playerId}}\",\r\n    \"square\": {\r\n        \"x\": {{x}},\r\n        \"y\": {{y}}\r\n    }\r\n}",
 					"options": {
 						"raw": {
 							"language": "json"

@@ -48,7 +48,9 @@ def createMatchDB(db):
         db.add(match)
         db.commit()
         db.refresh(match)
-        logger.info(f"Match created with ID: {match.id}")
+
+        logger.debug(f"Match created with ID: {match.id}")
+        
         return {"matchId": match.id}
     except Exception as e:
         logger.error(f"Error creating match in DB: {e}")
@@ -65,7 +67,7 @@ def getMatchById(db, matchId):
         logger.error(f"Error retrieving match: {e}")
         return {"error": str(e)}
     
-def getMatchByIdLocked(db, matchId):
+def getMatchByIdForUpdate(db, matchId):
     try:
         match = db.query(Match).filter(Match.id == matchId).with_for_update().first()
         if not match:
@@ -77,20 +79,26 @@ def getMatchByIdLocked(db, matchId):
     
 def executeMatchMove(db, matchId, playerId, square):
     try:
-        match = getMatchByIdLocked(db, matchId)
+        match = getMatchByIdForUpdate(db, matchId)
+        logger.debug(f"Executing move for matchId: {matchId}, playerId: {playerId}, square: {square}")
+
         if not match:
+            logger.warning(f"Match with ID {matchId} not found.")
             raise ValueError("Match not found")
         
-        if "error" in match:
+        if isinstance(match, dict) and "error" in match:
+            logger.error(f"Database error: {match['error']}")
             raise RuntimeError(f"Database error: {match['error']}")
 
         match.makeMove(playerId, square)
         db.commit()
         db.refresh(match)
+        logger.debug(f"Match state after move: {match.toDict()}")
+
         return match.toDict()
     except ValueError as ve:
         db.rollback()
-        logger.warning(f"Value error during match move: {ve}")
+        logger.warning(f"Validation failed: {ve}")
         raise ve
     except Exception as e:
         db.rollback()

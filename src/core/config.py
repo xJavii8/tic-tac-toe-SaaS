@@ -15,3 +15,4 @@ assert TTT_DEBUG in [0, 1], f"Invalid TTT_DEBUG: {TTT_DEBUG}"
 TTT_DEBUG = bool(TTT_DEBUG)
 
 POSTGRES_URL = os.getenv("POSTGRES_URL", "postgresql://user:password@localhost:5432/ttt")
+assert POSTGRES_URL.startswith("postgresql://"), f"Invalid POSTGRES_URL: {POSTGRES_URL}"
