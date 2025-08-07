@@ -3,6 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: runtime
     hostname: ${TTT_HOSTNAME:-ttt}
     container_name: tic-tac-toe
     ports:

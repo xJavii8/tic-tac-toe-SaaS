@@ -1,0 +1,14 @@
+services:
+  test-ttt:
+    build:
+      context: .
+      target: test
+    container_name: test-ttt
+    depends_on:
+      - postgres
+    environment:
+      - POSTGRES_URL=postgresql://${POSTGRES_USER:-user}:${POSTGRES_PASSWORD:-password}@${POSTGRES_HOSTNAME:-postgres}:${POSTGRES_INTERNAL_PORT:-5432}/ttt_test_db
+      - POSTGRES_USER=${POSTGRES_USER:-user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-password}
+      - POSTGRES_HOSTNAME=${POSTGRES_HOSTNAME:-postgres}
+      - POSTGRES_INTERNAL_PORT=${POSTGRES_INTERNAL_PORT:-5432}
