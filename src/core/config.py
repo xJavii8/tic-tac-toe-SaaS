@@ -10,8 +10,13 @@ if TTT_ENV == "prod":
     TTT_WORKERS = int(os.getenv("TTT_WORKERS", 4))
     assert TTT_WORKERS > 0, f"Invalid TTT_WORKERS: {TTT_WORKERS}"
 
-TTT_DEBUG = int(os.getenv("TTT_DEBUG", 0))
-assert TTT_DEBUG in [0, 1], f"Invalid TTT_DEBUG: {TTT_DEBUG}"
-TTT_DEBUG = bool(TTT_DEBUG)
+TTT_LOG_DEBUG = int(os.getenv("TTT_LOG_DEBUG", 0))
+assert TTT_LOG_DEBUG in [0, 1], f"Invalid TTT_LOG_DEBUG: {TTT_LOG_DEBUG}"
+TTT_LOG_DEBUG = bool(TTT_LOG_DEBUG)
+
+TTT_SQL_DEBUG = int(os.getenv("TTT_SQL_DEBUG", 0))
+assert TTT_SQL_DEBUG in [0, 1], f"Invalid TTT_SQL_DEBUG: {TTT_SQL_DEBUG}"
+TTT_SQL_DEBUG = bool(TTT_SQL_DEBUG)
 
 POSTGRES_URL = os.getenv("POSTGRES_URL", "postgresql://user:password@localhost:5432/ttt")
+assert POSTGRES_URL.startswith("postgresql://"), f"Invalid POSTGRES_URL: {POSTGRES_URL}"
