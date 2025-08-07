@@ -7,8 +7,7 @@ from datetime import datetime, UTC
 
 logger = logging.getLogger(__name__)
 
-echoSQL = config.TTT_ENV == "dev"
-engine = create_engine(config.POSTGRES_URL, echo=echoSQL)
+engine = create_engine(config.POSTGRES_URL, echo=config.TTT_DEBUG)
 dbSession = sessionmaker(bind=engine)
 
 def initDB():
@@ -35,3 +34,23 @@ def getDB():
         yield db
     finally:
         db.close()
+
+def createMatchDB(db):
+    try:
+        match = Match(
+            board=[["", "", ""], ["", "", ""], ["", "", ""]],
+            nextPlayer="X",
+            status="active",
+            createdAt=datetime.now(UTC),
+            updatedAt=datetime.now(UTC),
+        )
+        
+        db.add(match)
+        db.commit()
+        db.refresh(match)
+        logger.info(f"Match created with ID: {match.id}")
+        return {"matchId": match.id}
+    except Exception as e:
+        logger.error(f"Error creating match in DB: {e}")
+        db.rollback()
+        return {"error": str(e)}

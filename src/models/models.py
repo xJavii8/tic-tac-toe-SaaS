@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime
+from sqlalchemy import Column, Integer, String, DateTime, JSON
 from sqlalchemy.ext.declarative import declarative_base
 
 Base = declarative_base()
@@ -6,7 +6,7 @@ Base = declarative_base()
 class Match(Base):
     __tablename__ = 'matches'
     id = Column(Integer, primary_key=True)
-    board = Column(String, nullable=False)
+    board = Column(JSON, nullable=False)
     nextPlayer = Column(String, nullable=False)
     status = Column(String, nullable=False, default="active")
     winner = Column(String, nullable=True)
