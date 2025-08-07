@@ -56,8 +56,7 @@ async def getMatchStatus(matchId: str, db: Session = Depends(getDB)):
                 detail={"error": "Match not found"}
             )
         
-        logger.debug(f"Retrieved match status for ID: {matchId}")
-        logger.debug(f"Match details: {match.toDict()}")
+        logger.debug(f"Match with ID {matchId} details: {match.toDict()}")
 
         return match.toDict()
     except Exception as e:
@@ -87,8 +86,6 @@ async def makeMatchMove(request: MoveRequest, db: Session = Depends(getDB)):
     
     try:
         match = handleMatchMove(request.matchId, request.playerId, request.square, db)
-        logger.debug(f"Match after making the move: {match}")
-
         return match
     except ValueError as ve:
         logger.warning(f"Invalid move attempt: {ve}")

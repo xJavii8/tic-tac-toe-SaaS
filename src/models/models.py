@@ -11,7 +11,7 @@ class Match(Base):
     __tablename__ = 'matches'
     id = Column(Integer, primary_key=True)
     board = Column(JSON, nullable=False)
-    nextPlayer = Column(String, nullable=False)
+    nextPlayer = Column(String, nullable=True)
     status = Column(String, nullable=False, default="active")
     winner = Column(String, nullable=True)
     createdAt = Column(DateTime, nullable=False)
@@ -51,7 +51,7 @@ class Match(Base):
 
         if not self.isValidMove(row, col):
             logger.warning(f"Invalid move in match {self.id} by player {playerId} at square {square}")
-            raise ValueError("Invalid move")
+            raise ValueError("Invalid move, try another position")
 
         self.board[row][col] = playerId
         flag_modified(self, "board")
@@ -96,6 +96,5 @@ class Match(Base):
             return
         
         if self._isBoardFull():
-            self.status = "tie"
-            self.winner = None
+            self.status = "draw"
             return

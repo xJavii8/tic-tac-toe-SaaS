@@ -8,7 +8,7 @@ from .core import config
 
 # Configure logging
 logging.basicConfig(
-    level=logging.DEBUG if config.TTT_DEBUG else logging.INFO,
+    level=logging.DEBUG if config.TTT_LOG_DEBUG else logging.INFO,
     stream=sys.stderr,
     format="%(filename)s:%(lineno)d - %(levelname)s - %(message)s")
 
