@@ -19,6 +19,7 @@ services:
       - TTT_ENV=${TTT_ENV:-dev}
       - TTT_INTERNAL_PORT=${TTT_INTERNAL_PORT:-8000}
       - TTT_WORKERS=${TTT_WORKERS:-4}
+      - TTT_DEBUG=${TTT_DEBUG:-False}
       - POSTGRES_URL=postgresql://${POSTGRES_USER:-user}:${POSTGRES_PASSWORD:-password}@${POSTGRES_HOSTNAME:-postgres}:${POSTGRES_INTERNAL_PORT:-5432}/${POSTGRES_DB:-ttt}
 
   postgres:

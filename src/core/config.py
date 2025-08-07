@@ -10,4 +10,8 @@ if TTT_ENV == "prod":
     TTT_WORKERS = int(os.getenv("TTT_WORKERS", 4))
     assert TTT_WORKERS > 0, f"Invalid TTT_WORKERS: {TTT_WORKERS}"
 
+TTT_DEBUG = int(os.getenv("TTT_DEBUG", 0))
+assert TTT_DEBUG in [0, 1], f"Invalid TTT_DEBUG: {TTT_DEBUG}"
+TTT_DEBUG = bool(TTT_DEBUG)
+
 POSTGRES_URL = os.getenv("POSTGRES_URL", "postgresql://user:password@localhost:5432/ttt")
