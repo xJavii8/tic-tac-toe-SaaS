@@ -1,0 +1,112 @@
+{
+	"info": {
+		"_postman_id": "76cfc429-38ad-4315-8f1b-fec668cec6e3",
+		"name": "TicTacToe-SaaS",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "26329312"
+	},
+	"item": [
+		{
+			"name": "/move",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"matchId\": {{matchId}},\r\n    \"playerId\": {{playerId}},\r\n    \"square\": {\r\n        \"x\": {{x}},\r\n        \"y\": {{y}}\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "/move",
+					"path": [
+						"move"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "/status",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "/status?matchId={{matchId}}",
+					"path": [
+						"status"
+					],
+					"query": [
+						{
+							"key": "matchId",
+							"value": "{{matchId}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "/create",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let jsonData = pm.response.json();\r",
+							"if(jsonData.matchId) {\r",
+							"    pm.collectionVariables.set(\"matchId\", jsonData.matchId);\r",
+							"}"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "/create",
+					"path": [
+						"create"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					"pm.request.url.protocol=\"http\"\r",
+					"pm.request.url.host=\"localhost\"\r",
+					"pm.request.url.port=\"8080\""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "matchId",
+			"value": ""
+		}
+	]
+}

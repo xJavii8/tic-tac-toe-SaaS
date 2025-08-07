@@ -64,3 +64,35 @@ def getMatchById(db, matchId):
     except Exception as e:
         logger.error(f"Error retrieving match: {e}")
         return {"error": str(e)}
+    
+def getMatchByIdLocked(db, matchId):
+    try:
+        match = db.query(Match).filter(Match.id == matchId).with_for_update().first()
+        if not match:
+            return None
+        return match
+    except Exception as e:
+        logger.error(f"Error retrieving match: {e}")
+        return {"error": str(e)}
+    
+def executeMatchMove(db, matchId, playerId, square):
+    try:
+        match = getMatchByIdLocked(db, matchId)
+        if not match:
+            raise ValueError("Match not found")
+        
+        if "error" in match:
+            raise RuntimeError(f"Database error: {match['error']}")
+
+        match.makeMove(playerId, square)
+        db.commit()
+        db.refresh(match)
+        return match.toDict()
+    except ValueError as ve:
+        db.rollback()
+        logger.warning(f"Value error during match move: {ve}")
+        raise ve
+    except Exception as e:
+        db.rollback()
+        logger.error(f"Error executing match move: {e}")
+        raise ValueError(f"Error making move: {str(e)}")
