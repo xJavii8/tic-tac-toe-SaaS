@@ -29,7 +29,7 @@ class Match(Base):
         }
     
     def isValidMove(self, row: int, col: int) -> bool:
-        if row < 0 or row >= 3 or col < 0 or col >= 3:
+        if row < 0 or row > 2 or col < 0 or col > 2:
             return False
         
         if self.board[row][col] != "":
@@ -46,8 +46,8 @@ class Match(Base):
             logger.warning(f"Player {playerId} tried to make a move in match {self.id} when it's not their turn")
             raise ValueError("It's not your turn")
 
-        col = square.x
-        row = square.y
+        col = square.x - 1
+        row = square.y - 1
 
         if not self.isValidMove(row, col):
             logger.warning(f"Invalid move in match {self.id} by player {playerId} at square {square}")
