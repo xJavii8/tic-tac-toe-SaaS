@@ -16,7 +16,6 @@ class TestIntegration:
         assert status["status"] == "active"
         assert status["nextPlayer"] == "X"
     
-    
     def test_win_x(self, client):
         """Test X wins with vertical line (column 1)"""
         match_id = TestHelpers.create_match(client)
@@ -47,7 +46,6 @@ class TestIntegration:
         assert status["board"][1][0] == "X"  # (1,2)
         assert status["board"][2][0] == "X"  # (1,3)
     
-    
     def test_win_o(self, client):
         """Test O wins with main diagonal"""
         match_id = TestHelpers.create_match(client)
@@ -77,7 +75,6 @@ class TestIntegration:
         assert status["board"][0][0] == "O"  # (1,1)
         assert status["board"][1][1] == "O"  # (2,2)
         assert status["board"][2][2] == "O"  # (3,3)
-    
     
     def test_draw(self, client):
         """Test game that ends in a draw"""
@@ -113,22 +110,47 @@ class TestIntegration:
             for cell in row:
                 assert cell in ["X", "O"]
 
-
 class TestErrorHandling:
     def test_invalid_match_id(self, client):
         """Test API response for non-existent match"""
         response = client.get("/status?matchId=999")
         assert response.status_code in [404, 500]
-    
+
     def test_invalid_move(self, client):
         """Test invalid move handling"""
         match_id = TestHelpers.create_match(client)
+
+        # Invalid move (out of bounds)
+        invalid_move = {
+            "matchId": match_id,
+            "playerId": "X",
+            "square": {"x": 4, "y": 16} 
+        }
+        response = client.post("/move", json=invalid_move)
+        assert response.status_code == 400
+    
+    def test_invalid_player(self, client):
+        """Test invalid player handling"""
+        match_id = TestHelpers.create_match(client)
         
         # Invalid player ID
-        invalid_move = {
+        invalid_player = {
             "matchId": match_id,
             "playerId": "Z",
             "square": {"x": 1, "y": 1}
         }
-        response = client.post("/move", json=invalid_move)
+        response = client.post("/move", json=invalid_player)
+        assert response.status_code == 400
+
+    def test_invalid_turn(self, client):
+        """Test invalid turn handling"""
+        match_id = TestHelpers.create_match(client)
+        
+        # Invalid turn (O tries to move first)
+        invalid_player = {
+            "matchId": match_id,
+            "playerId": "O",
+            "square": {"x": 1, "y": 1}
+        }
+        response = client.post("/move", json=invalid_player)
         assert response.status_code == 400
