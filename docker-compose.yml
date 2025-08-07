@@ -3,24 +3,28 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    hostname: ${TTE_HOSTNAME:-tte}
+    hostname: ${TTT_HOSTNAME:-ttt}
+    container_name: tic-tac-toe
     ports:
-      - "${TTE_EXTERNAL_PORT:-8080}:${TTE_INTERNAL_PORT:-8000}"
+      - "${TTT_EXTERNAL_PORT:-8080}:${TTT_INTERNAL_PORT:-8000}"
     logging:
         driver: "json-file"
         options:
           max-size: "10m"
           max-file: "3"
+    restart: always
     depends_on:
       - postgres
     environment:
-      - TTE_ENV=${TTE_ENV:-dev}
-      - TTE_INTERNAL_PORT=${TTE_INTERNAL_PORT:-8000}
-      - TTE_WORKERS=${TTE_WORKERS:-4}
+      - TTT_ENV=${TTT_ENV:-dev}
+      - TTT_INTERNAL_PORT=${TTT_INTERNAL_PORT:-8000}
+      - TTT_WORKERS=${TTT_WORKERS:-4}
+      - POSTGRES_URL=postgresql://${POSTGRES_USER:-user}:${POSTGRES_PASSWORD:-password}@${POSTGRES_HOSTNAME:-postgres}:${POSTGRES_INTERNAL_PORT:-5432}/${POSTGRES_DB:-ttt}
 
   postgres:
     image: postgres:${POSTGRES_VERSION}
     hostname: ${POSTGRES_HOSTNAME:-postgres}
+    container_name: postgres
     ports:
       - "${POSTGRES_EXTERNAL_PORT:-5432}:${POSTGRES_INTERNAL_PORT:-5432}"
     volumes:
@@ -30,10 +34,11 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+    restart: always
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
-      POSTGRES_DB: ${POSTGRES_DB:-tte}
+      - POSTGRES_USER=${POSTGRES_USER:-user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-password}
+      - POSTGRES_DB=${POSTGRES_DB:-ttt}
 
 volumes:
   postgres_data:
