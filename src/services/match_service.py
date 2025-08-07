@@ -1,13 +1,13 @@
-from ..core.db import executeMatchMove
+from ..core.db import execute_match_move
 import logging
 
 logger = logging.getLogger(__name__)
 
-def handleMatchMove(matchId, playerId, square, db):
-    logger.debug(f"Handling match move for matchId: {matchId}, playerId: {playerId}, square: {square}")
+def handle_match_move(match_id, player_id, square, db):
+    logger.debug(f"Handling match move for matchId: {match_id}, playerId: {player_id}, square: {square}")
 
     try:
-        result = executeMatchMove(db, matchId, playerId, square)
+        result = execute_match_move(db, match_id, player_id, square)
         logger.debug(f"Move executed successfully: {result}")
         return result
     except ValueError as ve:

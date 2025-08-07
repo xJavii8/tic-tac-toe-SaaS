@@ -16,10 +16,10 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    db.initDB()
+    db.init_db()
     logger.info("Tic-Tac-Toe application started")
     yield
-    logger.info("Shutting down Tic-Tac-Toe application...")
+    logger.info("Shutting down the Tic-Tac-Toe application...")
 
 app = FastAPI(
     title="Tic-Tac-Toe API",

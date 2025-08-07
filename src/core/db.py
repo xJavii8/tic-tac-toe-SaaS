@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 engine = create_engine(config.POSTGRES_URL, echo=(config.TTT_ENV == 'dev' and config.TTT_SQL_DEBUG))
 dbSession = sessionmaker(bind=engine)
 
-def initDB():
+def init_db():
     retries = 3
     for attempt in range(retries):
         try:
@@ -30,21 +30,21 @@ def initDB():
                 logger.error("Failed to initialize database after multiple attempts.")
                 raise e
 
-def getDB():
+def get_db():
     db = dbSession()
     try:
         yield db
     finally:
         db.close()
 
-def createMatchDB(db):
+def create_match_db(db):
     try:
         match = Match(
             board=[["", "", ""], ["", "", ""], ["", "", ""]],
-            nextPlayer="X",
+            next_player="X",
             status="active",
-            createdAt=datetime.now(UTC),
-            updatedAt=datetime.now(UTC),
+            created_at=datetime.now(UTC),
+            updated_at=datetime.now(UTC),
         )
         
         db.add(match)
@@ -57,9 +57,9 @@ def createMatchDB(db):
         db.rollback()
         return {"error": str(e)}
     
-def getMatchById(db, matchId):
+def get_match_by_id(db, match_id):
     try:
-        match = db.query(Match).filter(Match.id == matchId).first()
+        match = db.query(Match).filter(Match.id == match_id).first()
         if not match:
             return None
         return match
@@ -67,9 +67,9 @@ def getMatchById(db, matchId):
         logger.error(f"Error retrieving match: {e}")
         return {"error": str(e)}
     
-def getMatchByIdForUpdate(db, matchId):
+def get_match_by_id_for_update(db, match_id):
     try:
-        match = db.query(Match).filter(Match.id == matchId).with_for_update().first()
+        match = db.query(Match).filter(Match.id == match_id).with_for_update().first()
         if not match:
             return None
         return match
@@ -77,22 +77,22 @@ def getMatchByIdForUpdate(db, matchId):
         logger.error(f"Error retrieving match: {e}")
         return {"error": str(e)}
     
-def executeMatchMove(db, matchId, playerId, square):
+def execute_match_move(db, match_id, player_id, square):
     try:
-        match = getMatchByIdForUpdate(db, matchId)
+        match = get_match_by_id_for_update(db, match_id)
         if not match:
-            logger.warning(f"Match with ID {matchId} not found.")
+            logger.warning(f"Match with ID {match_id} not found.")
             raise ValueError("Match not found")
         
         if isinstance(match, dict) and "error" in match:
             logger.error(f"Database error: {match['error']}")
             raise RuntimeError(f"Database error: {match['error']}")
 
-        logger.debug(f"Executing move for matchId: {matchId}, playerId: {playerId}, square: {square}")
-        match.makeMove(playerId, square)
+        logger.debug(f"Executing move for matchId: {match_id}, playerId: {player_id}, square: {square}")
+        match.make_move(player_id, square)
         db.commit()
         db.refresh(match)
-        return match.toDict()
+        return match.to_dict()
     except ValueError as ve:
         db.rollback()
         logger.warning(f"Validation failed: {ve}")
