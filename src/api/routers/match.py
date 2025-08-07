@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, status, HTTPException
 from sqlalchemy.orm import Session
-from ...core.db import getDB, createMatchDB
+from ...core.db import getDB, createMatchDB, getMatchById
 import logging
 
 logger = logging.getLogger(__name__)
@@ -29,7 +29,26 @@ async def createMatch(db: Session = Depends(getDB)):
 
 @router.get("/status")
 async def getMatchStatus(matchId: str, db: Session = Depends(getDB)):
-    pass
+    if matchId is None or matchId == "":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"error": "matchId is required"}
+        )
+
+    try:
+        match = getMatchById(db, matchId)
+        if not match:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"error": "Match not found"}
+            )
+        return match.toDict()
+    except Exception as e:
+        logger.error(f"Error retrieving match status: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail={"error": f"Error retrieving match status: {str(e)}"}
+        )
 
 @router.post("/move")
 async def makeMatchMove(matchId: str, playerId: str, square: dict, db: Session = Depends(getDB)):

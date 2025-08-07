@@ -54,3 +54,13 @@ def createMatchDB(db):
         logger.error(f"Error creating match in DB: {e}")
         db.rollback()
         return {"error": str(e)}
+    
+def getMatchById(db, matchId):
+    try:
+        match = db.query(Match).filter(Match.id == matchId).first()
+        if not match:
+            return None
+        return match
+    except Exception as e:
+        logger.error(f"Error retrieving match: {e}")
+        return {"error": str(e)}

@@ -13,7 +13,7 @@ class Match(Base):
     createdAt = Column(DateTime, nullable=False)
     updatedAt = Column(DateTime, nullable=False)
     
-    def to_dict(self):
+    def toDict(self):
         return {
             "id": self.id,
             "board": self.board,
