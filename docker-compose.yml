@@ -15,7 +15,8 @@ services:
           max-file: "3"
     restart: always
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     environment:
       - TTT_ENV=${TTT_ENV:-dev}
       - TTT_INTERNAL_PORT=${TTT_INTERNAL_PORT:-8000}
@@ -38,6 +39,11 @@ services:
         max-size: "10m"
         max-file: "3"
     restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-user} -d ${POSTGRES_DB:-ttt}"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
     environment:
       - POSTGRES_USER=${POSTGRES_USER:-user}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-password}
