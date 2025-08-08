@@ -5,6 +5,6 @@ class SquarePosition(BaseModel):
     y: int
 
 class MoveRequest(BaseModel):
-    match_id: str = Field(alias="matchId")
+    match_id: int = Field(alias="matchId")
     player_id: str = Field(alias="playerId")
     square: SquarePosition

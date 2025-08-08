@@ -41,8 +41,8 @@ async def create_match(db: Session = Depends(get_db)):
             description="Retrieves the current status of a Tic-Tac-Toe match by its ID.",
             response_model=dict,
             status_code=status.HTTP_200_OK)
-async def get_match_status(match_id: str = Query(..., alias="matchId"), db: Session = Depends(get_db)):
-    if match_id is None or match_id == "":
+async def get_match_status(match_id: int = Query(..., alias="matchId"), db: Session = Depends(get_db)):
+    if match_id is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"error": "matchId is required"}
