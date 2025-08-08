@@ -59,6 +59,9 @@ async def get_match_status(match_id: int = Query(..., alias="matchId"), db: Sess
         logger.debug(f"Match with ID {match_id} details: {match.to_dict()}")
 
         return match.to_dict()
+    except HTTPException as he:
+        logger.warning(f"HTTP error retrieving match status: {he.detail}")
+        raise he
     except Exception as e:
         logger.error(f"Error retrieving match status: {e}")
         raise HTTPException(
@@ -87,12 +90,23 @@ async def make_match_move(request: MoveRequest, db: Session = Depends(get_db)):
     try:
         match = handle_match_move(request.match_id, request.player_id, request.square, db)
         return match
+    except HTTPException as he:
+        logger.warning(f"HTTP error: {he.detail}")
+        raise he
     except ValueError as ve:
-        logger.warning(f"Invalid move attempt: {ve}")
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail={"error": str(ve)}
-        )
+        error_message = str(ve)
+        if "not found" in error_message.lower():
+            logger.warning(ve)
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"error": str(ve)}
+            )
+        else:
+            logger.warning(f"Invalid move attempt: {ve}")
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={"error": str(ve)}
+            )
     except Exception as e:
         logger.error(f"Error making move: {e}")
         raise HTTPException(

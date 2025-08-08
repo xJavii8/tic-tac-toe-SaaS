@@ -113,8 +113,25 @@ class TestIntegration:
 class TestErrorHandling:
     def test_invalid_match_id(self, client):
         """Test API response for non-existent match"""
-        response = client.get("/status?matchId=999")
-        assert response.status_code in [404, 500]
+        # Test GET /status with invalid match ID
+        response = client.get("/status?matchId=999999")
+        assert response.status_code == 404
+        body = response.json()
+        assert "detail" in body
+        assert "error" in body["detail"]
+        assert "not found" in body["detail"]["error"].lower()
+        
+        # Test POST /move with invalid match ID
+        move_response = client.post("/move", json={
+            "matchId": "999999",
+            "playerId": "X",
+            "square": {"x": 1, "y": 1}
+        })
+        assert move_response.status_code == 404
+        move_body = move_response.json()
+        assert "detail" in move_body
+        assert "error" in move_body["detail"]
+        assert "not found" in move_body["detail"]["error"].lower()
 
     def test_invalid_move(self, client):
         """Test invalid move handling"""
