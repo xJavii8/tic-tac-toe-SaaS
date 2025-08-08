@@ -20,6 +20,7 @@
 
 **Note**: all the technologies in the [docker-compose.yml](./docker-compose.yml), [requirements.txt](./requirements.txt) and [requirements-tests.txt](./requirements-tests.txt) files has its version fixed to avoid potential problems with updates.
 
+- **Python** (version 3.12-slim in [Dockerfile](./Dockerfile))
 - **FastAPI** (version 0.116.1)
 - **Uvicorn** (version 0.35.0)
 - **SQLAlchemy** (version 2.0.42)
