@@ -65,7 +65,7 @@ The [`docker-compose.yml`](./docker-compose.yml) file starts the following servi
 
 2) **Interactive docs** (Swagger):
 
-```http
+```plaintext
 http://localhost:8080/docs
 ```
 
@@ -122,7 +122,7 @@ docker compose down
 
 **Query:**
 
-```http
+```plaintext
 /status?matchId={{ matchId }}
 ```
 
@@ -134,13 +134,19 @@ docker compose down
 {
   "id": 123,
   "board": [["X","X","O"],["O","X",""],["","","O"]],
-  "nextPlayer": "O", // "X" | "O" | null 
-  "status": "active",  // "active" | "finished" | "draw"
-  "winner": null,  // "X" | "O" | null
+  "nextPlayer": "O",
+  "status": "active",
+  "winner": null,
   "createdAt": "2025-08-07T16:00:00+00:00",
   "updatedAt": "2025-08-07T16:03:12+00:00"
 }
 ```
+
+**Notes**:
+
+  1. `nextPlayer` values: `"X"`, `"O"` or `null`
+  2. `status` values: `active`, `finished` or `draw`
+  3. `winner` values: `"X"`, `"O"` or `null`
 
 - `400 Bad Request`, invalid `matchId` input.
 - `404 Not Found`, unknown `matchId`.
@@ -158,9 +164,11 @@ docker compose down
 {
   "matchId": 123,
   "playerId": "X",
-  "square": { "x": 1, "y": 1 } // Coordinates starting at 1
+  "square": { "x": 1, "y": 1 }
 }
 ```
+
+**Note**: Coordinates starts at 1
 
 **Responses**:
 
@@ -236,3 +244,5 @@ POSTGRES_EXTERNAL_PORT=5433
 docker compose down
 docker compose up -d --build
 ```
+
+For technical decisions, refer to the [`TECHNICAL_DECISIONS.md`](./TECHNICAL_DECISIONS.md) document.

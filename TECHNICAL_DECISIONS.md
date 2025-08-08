@@ -60,7 +60,7 @@ This ensures data consistency: all users will get the updated state of the match
 - Logs to **stderr** with configurable level (`TTT_LOG_DEBUG=1` to enable debug).
 - Examples:
 
-```
+```plaintext
 db.py:22 - INFO - Database initialized successfully.
 main.py:20 - INFO - Tic-Tac-Toe application started
 INFO:     Application startup complete.
