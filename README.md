@@ -1,8 +1,8 @@
-# Tic‑Tac‑Toe (TTT) SaaS (VW D:H Backend technical test)
+# Tic‑Tac‑Toe (TTT) SaaS (Backend technical test)
 
 > **Author:** Francisco Javier Martínez Martínez  
 
-- [Tic‑Tac‑Toe (TTT) SaaS (VW D:H Backend technical test)](#tictactoe-ttt-saas-vw-dh-backend-technical-test)
+- [Tic‑Tac‑Toe (TTT) SaaS (Backend technical test)](#tictactoe-ttt-saas-backend-technical-test)
   - [Requirements](#requirements)
   - [Configuration](#configuration)
   - [Deployment](#deployment)
